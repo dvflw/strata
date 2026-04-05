@@ -1,0 +1,5 @@
+{
+  "name": "strata",
+  "private": true,
+  "workspaces": ["apps/web"]
+}
