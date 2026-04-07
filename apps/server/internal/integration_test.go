@@ -152,37 +152,19 @@ func decodeResponse(t *testing.T, resp *http.Response, out any) {
 	}
 }
 
-func TestIntegration_CreateOrgProjectEnvSecret(t *testing.T) {
+func TestIntegration_CreateProjectEnvSecret(t *testing.T) {
 	srv, cleanup := setupIntegration(t)
 	defer cleanup()
 
 	sessionToken := "test-session-token-abc123"
 
-	resp := doRequest(t, srv, http.MethodPost, "/orgs", map[string]string{"name": "Acme Corp"}, sessionToken)
-	if resp.StatusCode != http.StatusCreated {
-		t.Fatalf("create org: expected 201, got %d", resp.StatusCode)
-	}
-	var org struct {
-		ID   string `json:"id"`
-		Name string `json:"name"`
-	}
-	decodeResponse(t, resp, &org)
-	if org.ID == "" {
-		t.Fatal("expected org id to be set")
-	}
-	if org.Name != "Acme Corp" {
-		t.Errorf("expected org name 'Acme Corp', got %q", org.Name)
-	}
-
-	resp = doRequest(t, srv, http.MethodPost, fmt.Sprintf("/orgs/%s/projects", org.ID),
-		map[string]string{"name": "My Project"}, sessionToken)
+	resp := doRequest(t, srv, http.MethodPost, "/projects", map[string]string{"name": "My Project"}, sessionToken)
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("create project: expected 201, got %d", resp.StatusCode)
 	}
 	var project struct {
-		ID    string `json:"id"`
-		OrgID string `json:"org_id"`
-		Name  string `json:"name"`
+		ID   string `json:"id"`
+		Name string `json:"name"`
 	}
 	decodeResponse(t, resp, &project)
 	if project.ID == "" {
@@ -247,17 +229,7 @@ func TestIntegration_VerifyDBHasEncryptedValue(t *testing.T) {
 
 	sessionToken := "test-session-token-abc123"
 
-	resp := doRequest(t, srv, http.MethodPost, "/orgs", map[string]string{"name": "Test Org"}, sessionToken)
-	if resp.StatusCode != http.StatusCreated {
-		t.Fatalf("create org: expected 201, got %d", resp.StatusCode)
-	}
-	var org struct {
-		ID string `json:"id"`
-	}
-	decodeResponse(t, resp, &org)
-
-	resp = doRequest(t, srv, http.MethodPost, fmt.Sprintf("/orgs/%s/projects", org.ID),
-		map[string]string{"name": "Enc Test Project"}, sessionToken)
+	resp := doRequest(t, srv, http.MethodPost, "/projects", map[string]string{"name": "Enc Test Project"}, sessionToken)
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("create project: expected 201, got %d", resp.StatusCode)
 	}

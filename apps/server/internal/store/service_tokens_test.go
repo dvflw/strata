@@ -9,8 +9,7 @@ import (
 func setupTokenEnv(t *testing.T, db *testDB) string {
 	t.Helper()
 	ctx := context.Background()
-	org, _ := db.Store.CreateOrganization(ctx, "Token Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "Token Project")
+	proj, _ := db.Store.CreateProject(ctx, "Token Project")
 	env, err := db.Store.CreateEnvironment(ctx, proj.ID, "production")
 	if err != nil {
 		t.Fatalf("CreateEnvironment failed: %v", err)

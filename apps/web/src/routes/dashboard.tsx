@@ -3,8 +3,8 @@ import { useState, useEffect } from 'react'
 import { useSession } from '~/lib/auth-client'
 import { Nav } from '~/components/nav'
 import { ProjectCard } from '~/components/project-card'
-import { listOrgs, listProjects, createProject } from '~/lib/server-fns'
-import type { Project, Organization } from '~/lib/api'
+import { listProjects, createProject } from '~/lib/server-fns'
+import type { Project } from '~/lib/api'
 
 export const Route = createFileRoute('/dashboard')({
   component: DashboardPage,
@@ -13,7 +13,6 @@ export const Route = createFileRoute('/dashboard')({
 function DashboardPage() {
   const { data: session, isPending } = useSession()
   const navigate = useNavigate()
-  const [org, setOrg] = useState<Organization | null>(null)
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
@@ -30,13 +29,8 @@ function DashboardPage() {
 
     async function loadData() {
       try {
-        const orgs = await listOrgs()
-        const firstOrg = orgs[0] as Organization | undefined
-        if (firstOrg) {
-          setOrg(firstOrg)
-          const projectList = await listProjects({ data: { orgId: firstOrg.id } })
-          setProjects(projectList)
-        }
+        const projectList = await listProjects()
+        setProjects(projectList)
       } catch {
         // not authenticated or API down
       } finally {
@@ -51,11 +45,11 @@ function DashboardPage() {
 
   async function handleCreateProject(e: React.FormEvent) {
     e.preventDefault()
-    if (!org || !newName.trim()) return
+    if (!newName.trim()) return
     setSubmitting(true)
     setError(null)
     try {
-      const project = await createProject({ data: { orgId: org.id, name: newName.trim() } })
+      const project = await createProject({ data: { name: newName.trim() } })
       setProjects((prev) => [...prev, project])
       setNewName('')
       setCreating(false)
@@ -126,13 +120,7 @@ function DashboardPage() {
           </form>
         )}
 
-        {!org && (
-          <div className="rounded-sm border bg-card p-6 shadow-sm">
-            <p className="text-muted-foreground">No organization found. Contact your administrator.</p>
-          </div>
-        )}
-
-        {org && projects.length === 0 && !creating && (
+        {projects.length === 0 && !creating && (
           <div className="rounded-sm border bg-card p-6 shadow-sm text-center">
             <p className="text-muted-foreground">No projects yet. Create your first one.</p>
           </div>

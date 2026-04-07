@@ -9,8 +9,8 @@ import (
 )
 
 type ProjectStore interface {
-	ListProjects(ctx context.Context, orgID string) ([]model.Project, error)
-	CreateProject(ctx context.Context, orgID, name string) (model.Project, error)
+	ListProjects(ctx context.Context) ([]model.Project, error)
+	CreateProject(ctx context.Context, name string) (model.Project, error)
 	GetProject(ctx context.Context, id string) (model.Project, error)
 	UpdateProject(ctx context.Context, id, name string) (model.Project, error)
 	DeleteProject(ctx context.Context, id string) error
@@ -24,7 +24,7 @@ func NewProjects(store ProjectStore) *Projects {
 	return &Projects{store: store}
 }
 
-func (h *Projects) OrgRoutes() chi.Router {
+func (h *Projects) CollectionRoutes() chi.Router {
 	r := chi.NewRouter()
 	r.Get("/", h.list)
 	r.Post("/", h.create)
@@ -40,8 +40,7 @@ func (h *Projects) Routes() chi.Router {
 }
 
 func (h *Projects) list(w http.ResponseWriter, r *http.Request) {
-	orgID := chi.URLParam(r, "orgId")
-	projects, err := h.store.ListProjects(r.Context(), orgID)
+	projects, err := h.store.ListProjects(r.Context())
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -53,7 +52,6 @@ func (h *Projects) list(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Projects) create(w http.ResponseWriter, r *http.Request) {
-	orgID := chi.URLParam(r, "orgId")
 	var body struct {
 		Name string `json:"name"`
 	}
@@ -65,7 +63,7 @@ func (h *Projects) create(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "name is required")
 		return
 	}
-	project, err := h.store.CreateProject(r.Context(), orgID, body.Name)
+	project, err := h.store.CreateProject(r.Context(), body.Name)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

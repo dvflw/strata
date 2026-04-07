@@ -5,16 +5,15 @@ import (
 	"testing"
 )
 
-func setupMembershipEnv(t *testing.T, db *testDB) (orgID, projID, envID string) {
+func setupMembershipEnv(t *testing.T, db *testDB) (projID, envID string) {
 	t.Helper()
 	ctx := context.Background()
-	org, _ := db.Store.CreateOrganization(ctx, "Membership Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "Membership Project")
+	proj, _ := db.Store.CreateProject(ctx, "Membership Project")
 	env, err := db.Store.CreateEnvironment(ctx, proj.ID, "staging")
 	if err != nil {
 		t.Fatalf("CreateEnvironment failed: %v", err)
 	}
-	return org.ID, proj.ID, env.ID
+	return proj.ID, env.ID
 }
 
 func TestAddAndListMembers(t *testing.T) {
@@ -22,7 +21,7 @@ func TestAddAndListMembers(t *testing.T) {
 	defer db.Cleanup()
 
 	ctx := context.Background()
-	_, projID, _ := setupMembershipEnv(t, db)
+	projID, _ := setupMembershipEnv(t, db)
 
 	ownerRole, err := db.Store.GetRoleByName(ctx, "owner")
 	if err != nil {
@@ -54,7 +53,7 @@ func TestGetMembership(t *testing.T) {
 	defer db.Cleanup()
 
 	ctx := context.Background()
-	_, projID, _ := setupMembershipEnv(t, db)
+	projID, _ := setupMembershipEnv(t, db)
 
 	devRole, _ := db.Store.GetRoleByName(ctx, "developer")
 	db.Store.AddMember(ctx, "user-get", projID, devRole.ID) //nolint:errcheck
@@ -73,7 +72,7 @@ func TestUpdateMemberRole(t *testing.T) {
 	defer db.Cleanup()
 
 	ctx := context.Background()
-	_, projID, _ := setupMembershipEnv(t, db)
+	projID, _ := setupMembershipEnv(t, db)
 
 	devRole, _ := db.Store.GetRoleByName(ctx, "developer")
 	adminRole, _ := db.Store.GetRoleByName(ctx, "admin")
@@ -94,7 +93,7 @@ func TestRemoveMember(t *testing.T) {
 	defer db.Cleanup()
 
 	ctx := context.Background()
-	_, projID, _ := setupMembershipEnv(t, db)
+	projID, _ := setupMembershipEnv(t, db)
 
 	ownerRole, _ := db.Store.GetRoleByName(ctx, "owner")
 	db.Store.AddMember(ctx, "user-rm", projID, ownerRole.ID) //nolint:errcheck
@@ -114,7 +113,7 @@ func TestEnvironmentAccessSetAndGet(t *testing.T) {
 	defer db.Cleanup()
 
 	ctx := context.Background()
-	_, projID, envID := setupMembershipEnv(t, db)
+	projID, envID := setupMembershipEnv(t, db)
 
 	devRole, _ := db.Store.GetRoleByName(ctx, "developer")
 	m, _ := db.Store.AddMember(ctx, "user-env", projID, devRole.ID)
@@ -144,7 +143,7 @@ func TestCheckEnvironmentAccess(t *testing.T) {
 	defer db.Cleanup()
 
 	ctx := context.Background()
-	_, projID, envID := setupMembershipEnv(t, db)
+	projID, envID := setupMembershipEnv(t, db)
 
 	ownerRole, _ := db.Store.GetRoleByName(ctx, "owner")
 	devRole, _ := db.Store.GetRoleByName(ctx, "developer")
@@ -185,7 +184,7 @@ func TestEnvironmentAccessCascadeOnRemove(t *testing.T) {
 	defer db.Cleanup()
 
 	ctx := context.Background()
-	_, projID, envID := setupMembershipEnv(t, db)
+	projID, envID := setupMembershipEnv(t, db)
 
 	devRole, _ := db.Store.GetRoleByName(ctx, "developer")
 	m, _ := db.Store.AddMember(ctx, "user-cascade", projID, devRole.ID)

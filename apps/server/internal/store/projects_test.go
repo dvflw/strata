@@ -11,20 +11,12 @@ func TestCreateProject(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, err := db.Store.CreateOrganization(ctx, "Proj Org")
-	if err != nil {
-		t.Fatalf("CreateOrganization failed: %v", err)
-	}
-
-	proj, err := db.Store.CreateProject(ctx, org.ID, "My Project")
+	proj, err := db.Store.CreateProject(ctx, "My Project")
 	if err != nil {
 		t.Fatalf("CreateProject failed: %v", err)
 	}
 	if proj.ID == "" {
 		t.Error("expected non-empty ID")
-	}
-	if proj.OrgID != org.ID {
-		t.Errorf("expected org_id %q, got %q", org.ID, proj.OrgID)
 	}
 	if proj.Name != "My Project" {
 		t.Errorf("expected name 'My Project', got %q", proj.Name)
@@ -37,8 +29,7 @@ func TestGetProject(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "GetProj Org")
-	created, err := db.Store.CreateProject(ctx, org.ID, "GetProj Test")
+	created, err := db.Store.CreateProject(ctx, "GetProj Test")
 	if err != nil {
 		t.Fatalf("CreateProject failed: %v", err)
 	}
@@ -58,19 +49,18 @@ func TestListProjects(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "ListProj Org")
 	for _, name := range []string{"Project 1", "Project 2"} {
-		if _, err := db.Store.CreateProject(ctx, org.ID, name); err != nil {
+		if _, err := db.Store.CreateProject(ctx, name); err != nil {
 			t.Fatalf("CreateProject failed: %v", err)
 		}
 	}
 
-	projects, err := db.Store.ListProjects(ctx, org.ID)
+	projects, err := db.Store.ListProjects(ctx)
 	if err != nil {
 		t.Fatalf("ListProjects failed: %v", err)
 	}
-	if len(projects) != 2 {
-		t.Errorf("expected 2 projects, got %d", len(projects))
+	if len(projects) < 2 {
+		t.Errorf("expected at least 2 projects, got %d", len(projects))
 	}
 }
 
@@ -80,8 +70,10 @@ func TestUpdateProject(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "UpdProj Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "Old Name")
+	proj, err := db.Store.CreateProject(ctx, "Old Name")
+	if err != nil {
+		t.Fatalf("CreateProject failed: %v", err)
+	}
 
 	updated, err := db.Store.UpdateProject(ctx, proj.ID, "New Name")
 	if err != nil {
@@ -98,14 +90,16 @@ func TestDeleteProject(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "DelProj Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "To Delete")
+	proj, err := db.Store.CreateProject(ctx, "To Delete")
+	if err != nil {
+		t.Fatalf("CreateProject failed: %v", err)
+	}
 
 	if err := db.Store.DeleteProject(ctx, proj.ID); err != nil {
 		t.Fatalf("DeleteProject failed: %v", err)
 	}
 
-	_, err := db.Store.GetProject(ctx, proj.ID)
+	_, err = db.Store.GetProject(ctx, proj.ID)
 	if err == nil {
 		t.Error("expected error after deletion, got nil")
 	}

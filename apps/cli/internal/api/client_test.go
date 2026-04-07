@@ -24,60 +24,20 @@ func respondError(w http.ResponseWriter, status int, message string) {
 	})
 }
 
-func TestListOrganizations(t *testing.T) {
+func TestListProjects(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/orgs" || r.Method != "GET" {
-			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		if r.URL.Path != "/projects" {
+			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
 		if r.Header.Get("Authorization") != "Bearer test-token" {
 			t.Errorf("unexpected auth header: %s", r.Header.Get("Authorization"))
-		}
-		respondJSON(w, http.StatusOK, []Organization{{ID: "org-1", Name: "Acme"}})
-	}))
-	defer srv.Close()
-
-	client := New(srv.URL, "test-token")
-	orgs, err := client.ListOrganizations()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(orgs) != 1 || orgs[0].ID != "org-1" {
-		t.Errorf("unexpected orgs: %v", orgs)
-	}
-}
-
-func TestCreateOrganization(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var body map[string]string
-		json.NewDecoder(r.Body).Decode(&body) //nolint:errcheck
-		if body["name"] != "Acme" {
-			t.Errorf("unexpected name: %s", body["name"])
-		}
-		respondJSON(w, http.StatusCreated, Organization{ID: "org-1", Name: "Acme"})
-	}))
-	defer srv.Close()
-
-	client := New(srv.URL, "test-token")
-	org, err := client.CreateOrganization("Acme")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if org.Name != "Acme" {
-		t.Errorf("unexpected org name: %s", org.Name)
-	}
-}
-
-func TestListProjects(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/orgs/org-1/projects" {
-			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
 		respondJSON(w, http.StatusOK, []Project{{ID: "proj-1", Name: "MyApp"}})
 	}))
 	defer srv.Close()
 
 	client := New(srv.URL, "test-token")
-	projects, err := client.ListProjects("org-1")
+	projects, err := client.ListProjects()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -88,12 +48,20 @@ func TestListProjects(t *testing.T) {
 
 func TestCreateProject(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/projects" || r.Method != "POST" {
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		}
+		var body map[string]string
+		json.NewDecoder(r.Body).Decode(&body) //nolint:errcheck
+		if body["name"] != "MyApp" {
+			t.Errorf("unexpected name: %s", body["name"])
+		}
 		respondJSON(w, http.StatusCreated, Project{ID: "proj-1", Name: "MyApp"})
 	}))
 	defer srv.Close()
 
 	client := New(srv.URL, "test-token")
-	proj, err := client.CreateProject("org-1", "MyApp")
+	proj, err := client.CreateProject("MyApp")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -295,16 +263,16 @@ func TestRevokeServiceToken(t *testing.T) {
 
 func TestErrorUnwrapping(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		respondError(w, http.StatusNotFound, "organization not found")
+		respondError(w, http.StatusNotFound, "project not found")
 	}))
 	defer srv.Close()
 
 	client := New(srv.URL, "test-token")
-	_, err := client.ListOrganizations()
+	_, err := client.ListProjects()
 	if err == nil {
 		t.Fatal("expected error, got nil")
 	}
-	if err.Error() != "organization not found" {
+	if err.Error() != "project not found" {
 		t.Errorf("unexpected error message: %s", err.Error())
 	}
 }

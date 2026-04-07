@@ -16,16 +16,8 @@ type Client struct {
 	http       *http.Client
 }
 
-type Organization struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
-
 type Project struct {
 	ID        string    `json:"id"`
-	OrgID     string    `json:"org_id"`
 	Name      string    `json:"name"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -138,24 +130,14 @@ func (c *Client) do(method, path string, body any, out any) error {
 	return json.Unmarshal(envelope.Data, out)
 }
 
-func (c *Client) ListOrganizations() ([]Organization, error) {
-	var orgs []Organization
-	return orgs, c.do("GET", "/orgs", nil, &orgs)
-}
-
-func (c *Client) CreateOrganization(name string) (Organization, error) {
-	var org Organization
-	return org, c.do("POST", "/orgs", map[string]string{"name": name}, &org)
-}
-
-func (c *Client) ListProjects(orgID string) ([]Project, error) {
+func (c *Client) ListProjects() ([]Project, error) {
 	var projects []Project
-	return projects, c.do("GET", "/orgs/"+orgID+"/projects", nil, &projects)
+	return projects, c.do("GET", "/projects", nil, &projects)
 }
 
-func (c *Client) CreateProject(orgID, name string) (Project, error) {
+func (c *Client) CreateProject(name string) (Project, error) {
 	var project Project
-	return project, c.do("POST", "/orgs/"+orgID+"/projects", map[string]string{"name": name}, &project)
+	return project, c.do("POST", "/projects", map[string]string{"name": name}, &project)
 }
 
 func (c *Client) DeleteProject(projectID string) error {

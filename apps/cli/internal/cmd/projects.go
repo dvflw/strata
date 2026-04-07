@@ -7,13 +7,13 @@ import (
 	"github.com/mikekenway/strata/apps/cli/internal/tui"
 )
 
-func ProjectsList(app *App, orgID string) error {
+func ProjectsList(app *App) error {
 	client, err := app.NewClient()
 	if err != nil {
 		return err
 	}
 
-	projects, err := client.ListProjects(orgID)
+	projects, err := client.ListProjects()
 	if err != nil {
 		return err
 	}
@@ -31,13 +31,13 @@ func ProjectsList(app *App, orgID string) error {
 	return nil
 }
 
-func ProjectsCreate(app *App, orgID, name string) error {
+func ProjectsCreate(app *App, name string) error {
 	client, err := app.NewClient()
 	if err != nil {
 		return err
 	}
 
-	proj, err := client.CreateProject(orgID, name)
+	proj, err := client.CreateProject(name)
 	if err != nil {
 		return err
 	}
@@ -60,17 +60,17 @@ func ProjectsDelete(app *App, projectID string) error {
 	return nil
 }
 
-func PickProject(app *App, client *api.Client, orgID, flagValue string) (string, error) {
+func PickProject(app *App, client *api.Client, flagValue string) (string, error) {
 	if flagValue != "" {
 		return flagValue, nil
 	}
 
-	projects, err := client.ListProjects(orgID)
+	projects, err := client.ListProjects()
 	if err != nil {
 		return "", err
 	}
 	if len(projects) == 0 {
-		return "", fmt.Errorf("no projects found in org %s", orgID)
+		return "", fmt.Errorf("no projects found")
 	}
 
 	items := make([]tui.PickerItem, len(projects))

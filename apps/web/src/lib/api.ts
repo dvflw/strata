@@ -1,15 +1,7 @@
 const API_BASE = process.env['VITE_API_URL'] ?? 'http://localhost:8080'
 
-export type Organization = {
-  id: string
-  name: string
-  created_at: string
-  updated_at: string
-}
-
 export type Project = {
   id: string
-  org_id: string
   name: string
   created_at: string
   updated_at: string
@@ -112,20 +104,10 @@ export async function apiFetch<T>(
 }
 
 export const api = {
-  orgs: {
-    list: (token: string) => apiFetch<Organization[]>('/orgs', token),
-    create: (token: string, name: string) =>
-      apiFetch<Organization>('/orgs', token, {
-        method: 'POST',
-        body: JSON.stringify({ name }),
-      }),
-  },
-
   projects: {
-    list: (token: string, orgId: string) =>
-      apiFetch<Project[]>(`/orgs/${orgId}/projects`, token),
-    create: (token: string, orgId: string, name: string) =>
-      apiFetch<Project>(`/orgs/${orgId}/projects`, token, {
+    list: (token: string) => apiFetch<Project[]>('/projects', token),
+    create: (token: string, name: string) =>
+      apiFetch<Project>('/projects', token, {
         method: 'POST',
         body: JSON.stringify({ name }),
       }),

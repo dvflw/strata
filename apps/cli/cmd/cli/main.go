@@ -61,25 +61,17 @@ func main() {
 
 func runProjects(app *cmd.App, args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: strata projects <list|create|delete> --org <id>")
+		fmt.Fprintln(os.Stderr, "usage: strata projects <list|create|delete>")
 		os.Exit(1)
 	}
 
-	orgID := flagValue(args, "--org")
-
 	switch args[0] {
 	case "list":
-		if orgID == "" {
-			fatalf("--org is required")
-		}
-		if err := cmd.ProjectsList(app, orgID); err != nil {
+		if err := cmd.ProjectsList(app); err != nil {
 			fatalf(err.Error())
 		}
 
 	case "create":
-		if orgID == "" {
-			fatalf("--org is required")
-		}
 		name := flagValue(args, "--name")
 		if name == "" && len(args) > 1 && !strings.HasPrefix(args[1], "--") {
 			name = args[1]
@@ -87,7 +79,7 @@ func runProjects(app *cmd.App, args []string) {
 		if name == "" {
 			fatalf("project name is required")
 		}
-		if err := cmd.ProjectsCreate(app, orgID, name); err != nil {
+		if err := cmd.ProjectsCreate(app, name); err != nil {
 			fatalf(err.Error())
 		}
 
@@ -354,8 +346,8 @@ Commands:
   logout                         Remove stored session
   config set-server <url>        Set the server URL
 
-  projects list --org <id>
-  projects create --org <id> <name>
+  projects list
+  projects create <name>
   projects delete <id>
 
   environments list --project <id>

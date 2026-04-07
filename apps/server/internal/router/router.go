@@ -23,7 +23,6 @@ func New(s *store.Store, secretsSvc *service.Secrets, auth *middleware.Auth, aud
 		w.Write([]byte("ok")) //nolint:errcheck
 	})
 
-	orgs := handler.NewOrganizations(s)
 	projects := handler.NewProjects(s)
 	envs := handler.NewEnvironments(s)
 	secrets := handler.NewSecrets(secretsSvc)
@@ -43,8 +42,7 @@ func New(s *store.Store, secretsSvc *service.Secrets, auth *middleware.Auth, aud
 			json.NewEncoder(w).Encode(map[string]any{"data": identity}) //nolint:errcheck
 		})
 
-		r.Mount("/orgs", orgs.Routes())
-		r.Mount("/orgs/{orgId}/projects", projects.OrgRoutes())
+		r.Mount("/projects", projects.CollectionRoutes())
 
 		r.Route("/projects/{id}", func(r chi.Router) {
 			r.Mount("/", projects.Routes())

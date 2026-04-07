@@ -9,13 +9,12 @@ import (
 func setupSecretEnv(t *testing.T, db *testDB) (string, string, string) {
 	t.Helper()
 	ctx := context.Background()
-	org, _ := db.Store.CreateOrganization(ctx, "Secret Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "Secret Project")
+	proj, _ := db.Store.CreateProject(ctx, "Secret Project")
 	env, err := db.Store.CreateEnvironment(ctx, proj.ID, "production")
 	if err != nil {
 		t.Fatalf("CreateEnvironment failed: %v", err)
 	}
-	return org.ID, proj.ID, env.ID
+	return "", proj.ID, env.ID
 }
 
 func TestUpsertSecret(t *testing.T) {

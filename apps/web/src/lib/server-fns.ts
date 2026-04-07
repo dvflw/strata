@@ -8,26 +8,14 @@ function getSessionToken(): string {
   return token
 }
 
-export const listOrgs = createServerFn({ method: 'GET' }).handler(async () => {
-  return api.orgs.list(getSessionToken())
+export const listProjects = createServerFn({ method: 'GET' }).handler(async () => {
+  return api.projects.list(getSessionToken())
 })
 
-export const createOrg = createServerFn({ method: 'POST' })
+export const createProject = createServerFn({ method: 'POST' })
   .inputValidator((data: { name: string }) => data)
   .handler(async (ctx) => {
-    return api.orgs.create(getSessionToken(), ctx.data.name)
-  })
-
-export const listProjects = createServerFn({ method: 'GET' })
-  .inputValidator((data: { orgId: string }) => data)
-  .handler(async (ctx) => {
-    return api.projects.list(getSessionToken(), ctx.data.orgId)
-  })
-
-export const createProject = createServerFn({ method: 'POST' })
-  .inputValidator((data: { orgId: string; name: string }) => data)
-  .handler(async (ctx) => {
-    return api.projects.create(getSessionToken(), ctx.data.orgId, ctx.data.name)
+    return api.projects.create(getSessionToken(), ctx.data.name)
   })
 
 export const getProject = createServerFn({ method: 'GET' })

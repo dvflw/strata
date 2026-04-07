@@ -12,8 +12,7 @@ func TestCreateEnvironment(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "Env Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "Env Project")
+	proj, _ := db.Store.CreateProject(ctx, "Env Project")
 
 	env, err := db.Store.CreateEnvironment(ctx, proj.ID, "production")
 	if err != nil {
@@ -36,8 +35,7 @@ func TestListEnvironments(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "ListEnv Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "ListEnv Project")
+	proj, _ := db.Store.CreateProject(ctx, "ListEnv Project")
 
 	for _, name := range []string{"staging", "production"} {
 		if _, err := db.Store.CreateEnvironment(ctx, proj.ID, name); err != nil {
@@ -60,8 +58,7 @@ func TestCreateEnvironmentDuplicateName(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "DupEnv Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "DupEnv Project")
+	proj, _ := db.Store.CreateProject(ctx, "DupEnv Project")
 	db.Store.CreateEnvironment(ctx, proj.ID, "staging") //nolint:errcheck
 
 	_, err := db.Store.CreateEnvironment(ctx, proj.ID, "staging")
@@ -79,8 +76,7 @@ func TestDeleteEnvironment(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "DelEnv Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "DelEnv Project")
+	proj, _ := db.Store.CreateProject(ctx, "DelEnv Project")
 	env, _ := db.Store.CreateEnvironment(ctx, proj.ID, "to-delete")
 
 	if err := db.Store.DeleteEnvironment(ctx, env.ID); err != nil {
@@ -99,8 +95,7 @@ func TestUpdateEnvironment(t *testing.T) {
 
 	ctx := context.Background()
 
-	org, _ := db.Store.CreateOrganization(ctx, "UpdEnv Org")
-	proj, _ := db.Store.CreateProject(ctx, org.ID, "UpdEnv Project")
+	proj, _ := db.Store.CreateProject(ctx, "UpdEnv Project")
 	env, _ := db.Store.CreateEnvironment(ctx, proj.ID, "old-name")
 
 	updated, err := db.Store.UpdateEnvironment(ctx, env.ID, "new-name")
