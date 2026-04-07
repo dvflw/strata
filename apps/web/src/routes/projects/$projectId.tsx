@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { Nav } from '~/components/nav'
+import { Container } from '~/components/layout/container'
 import { EnvTabs } from '~/components/env-tabs'
 import { getProject } from '~/lib/server-fns'
 
@@ -17,12 +18,14 @@ function ProjectLayout() {
   return (
     <div className="min-h-dvh">
       <Nav />
-      <main className="mx-auto max-w-7xl p-4">
-        <h1 className="mb-4 text-2xl font-bold">{project.name}</h1>
-        <EnvTabs projectId={projectId} />
-        <div className="mt-6">
-          <Outlet />
-        </div>
+      <main className="py-6">
+        <Container>
+          <h1 className="mb-4 text-2xl font-bold">{project.name}</h1>
+          <EnvTabs projectId={projectId} />
+          <div className="mt-6">
+            <Outlet />
+          </div>
+        </Container>
       </main>
     </div>
   )

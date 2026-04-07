@@ -22,7 +22,7 @@ function LoginPage() {
       if (result.error) {
         setError(result.error.message ?? 'Sign in failed')
       } else {
-        navigate({ to: '/' })
+        navigate({ to: '/dashboard' })
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign in failed')
