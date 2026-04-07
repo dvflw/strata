@@ -1,4 +1,4 @@
-const API_BASE = process.env['VITE_API_URL'] ?? 'http://localhost:8080'
+const API_BASE = process.env['STRATA_API_URL'] ?? 'http://localhost:8080'
 
 export type Project = {
   id: string

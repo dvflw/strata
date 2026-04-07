@@ -21,21 +21,37 @@ function SecretsPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function handleAdd(e: React.FormEvent) {
-    e.preventDefault()
-    if (!newKey.trim()) return
+  function parseDotEnv(text: string): Array<{ key: string; value: string }> {
+    const entries: Array<{ key: string; value: string }> = []
+    for (const line of text.split(/\r?\n/)) {
+      const trimmed = line.trim()
+      if (!trimmed || trimmed.startsWith('#')) continue
+      const match = trimmed.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/)
+      if (!match) continue
+      let value = match[2].trim()
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1)
+      }
+      entries.push({ key: match[1], value })
+    }
+    return entries
+  }
+
+  async function upsertMany(entries: Array<{ key: string; value: string }>) {
     setSubmitting(true)
     setError(null)
     try {
-      const secret = await setSecret({ data: { envId, key: newKey.trim(), value: newValue } })
+      const results = await Promise.all(
+        entries.map((entry) => setSecret({ data: { envId, key: entry.key, value: entry.value } })),
+      )
       setSecrets((prev) => {
-        const idx = prev.findIndex((s) => s.key === secret.key)
-        if (idx >= 0) {
-          const next = [...prev]
-          next[idx] = secret
-          return next
+        const next = [...prev]
+        for (const secret of results) {
+          const idx = next.findIndex((s) => s.key === secret.key)
+          if (idx >= 0) next[idx] = secret
+          else next.push(secret)
         }
-        return [...prev, secret]
+        return next
       })
       setNewKey('')
       setNewValue('')
@@ -45,6 +61,21 @@ function SecretsPage() {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault()
+    if (!newKey.trim()) return
+    await upsertMany([{ key: newKey.trim(), value: newValue }])
+  }
+
+  function handleKeyPaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    const text = e.clipboardData.getData('text')
+    if (!text.includes('=')) return
+    const entries = parseDotEnv(text)
+    if (entries.length === 0) return
+    e.preventDefault()
+    upsertMany(entries)
   }
 
   async function handleUpdate(key: string, value: string) {
@@ -102,8 +133,9 @@ function SecretsPage() {
               autoFocus
               value={newKey}
               onChange={(e) => setNewKey(e.target.value)}
+              onPaste={handleKeyPaste}
               className="rounded-sm border bg-background px-3 py-2 font-mono text-sm"
-              placeholder="DATABASE_URL"
+              placeholder="DATABASE_URL (or paste .env)"
             />
           </div>
           <div className="flex flex-1 flex-col gap-1">
@@ -150,13 +182,19 @@ function SecretsPage() {
         </div>
       ) : (
         <div className="rounded-sm border bg-card shadow-sm">
-          <table className="w-full">
+          <table className="w-full table-fixed">
+            <colgroup>
+              <col className="w-12" />
+              <col className="w-64" />
+              <col />
+              <col className="w-28" />
+            </colgroup>
             <thead>
               <tr className="border-b">
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Key</th>
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Value</th>
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Version</th>
-                <th className="py-3 text-right text-sm font-medium text-muted-foreground">Actions</th>
+                <th></th>
+                <th className="px-2 py-3 text-left text-sm font-medium text-muted-foreground">Key</th>
+                <th className="px-2 py-3 text-left text-sm font-medium text-muted-foreground">Value</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>

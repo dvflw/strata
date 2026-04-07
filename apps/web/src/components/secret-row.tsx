@@ -1,5 +1,13 @@
 import { useState } from 'react'
+import { MoreHorizontal, Copy, Check, Eye, EyeOff } from 'lucide-react'
 import type { Secret } from '~/lib/api'
+import { Button } from '~/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
 
 type Props = {
   secret: Secret
@@ -12,7 +20,7 @@ export function SecretRow({ secret, onUpdate, onDelete }: Props) {
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(secret.value)
   const [saving, setSaving] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   async function handleSave() {
     setSaving(true)
@@ -24,19 +32,19 @@ export function SecretRow({ secret, onUpdate, onDelete }: Props) {
     }
   }
 
-  async function handleDelete() {
-    setDeleting(true)
-    try {
-      await onDelete(secret.key)
-    } finally {
-      setDeleting(false)
-    }
+  async function handleCopy() {
+    await navigator.clipboard.writeText(secret.value)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
   }
 
   return (
     <tr className="border-b last:border-0">
-      <td className="py-3 pr-4 font-mono text-sm">{secret.key}</td>
-      <td className="py-3 pr-4">
+      <td className="w-12 px-2 py-3 text-center text-xs text-muted-foreground tabular-nums">
+        v{secret.version}
+      </td>
+      <td className="px-2 py-3 font-mono text-sm">{secret.key}</td>
+      <td className="min-w-0 px-2 py-3">
         {editing ? (
           <input
             type="text"
@@ -46,59 +54,78 @@ export function SecretRow({ secret, onUpdate, onDelete }: Props) {
             autoFocus
           />
         ) : (
-          <span className="font-mono text-sm">
-            {revealed ? secret.value : '••••••••'}
-          </span>
+          <div className="block max-w-full overflow-hidden font-mono text-sm">
+            <span className="block truncate">{revealed ? secret.value : '••••••••'}</span>
+          </div>
         )}
       </td>
-      <td className="py-3 pr-4 text-sm text-muted-foreground">v{secret.version}</td>
-      <td className="py-3">
-        <div className="flex items-center justify-end gap-2">
-          {!editing && (
-            <button
-              onClick={() => setRevealed((r) => !r)}
-              className="rounded-sm border px-2 py-1 text-xs hover:bg-accent"
-            >
-              {revealed ? 'Hide' : 'Reveal'}
-            </button>
-          )}
+      <td className="w-28 px-2 py-3">
+        <div className="flex items-center justify-end gap-1">
           {editing ? (
             <>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="rounded-sm border bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
-              >
+              <Button size="sm" onClick={handleSave} disabled={saving}>
                 {saving ? 'Saving…' : 'Save'}
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => {
                   setEditing(false)
                   setValue(secret.value)
                 }}
-                className="rounded-sm border px-2 py-1 text-xs hover:bg-accent"
               >
                 Cancel
-              </button>
+              </Button>
             </>
           ) : (
-            <button
-              onClick={() => {
-                setEditing(true)
-                setRevealed(true)
-              }}
-              className="rounded-sm border px-2 py-1 text-xs hover:bg-accent"
-            >
-              Edit
-            </button>
+            <>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setRevealed((r) => !r)}
+                aria-label={revealed ? 'Hide value' : 'Reveal value'}
+                className="size-8"
+              >
+                {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={handleCopy}
+                aria-label="Copy value"
+                className="size-8"
+              >
+                {copied ? (
+                  <Check className="size-4 text-primary" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="icon" variant="ghost" aria-label="More actions" className="size-8">
+                    <MoreHorizontal className="size-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setEditing(true)
+                      setRevealed(true)
+                    }}
+                  >
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onSelect={() => onDelete(secret.key)}
+                  >
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
           )}
-          <button
-            onClick={handleDelete}
-            disabled={deleting}
-            className="rounded-sm border border-destructive px-2 py-1 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-50"
-          >
-            {deleting ? '…' : 'Delete'}
-          </button>
         </div>
       </td>
     </tr>

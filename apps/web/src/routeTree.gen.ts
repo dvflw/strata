@@ -18,9 +18,10 @@ import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projec
 import { Route as AuthDeviceRouteImport } from './routes/auth/device'
 import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$projectId/index'
 import { Route as ProjectsProjectIdSettingsRouteImport } from './routes/projects/$projectId/settings'
-import { Route as ProjectsProjectIdMembersRouteImport } from './routes/projects/$projectId/members'
-import { Route as ProjectsProjectIdAuditLogRouteImport } from './routes/projects/$projectId/audit-log'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ProjectsProjectIdSettingsIndexRouteImport } from './routes/projects/$projectId/settings/index'
+import { Route as ProjectsProjectIdSettingsMembersRouteImport } from './routes/projects/$projectId/settings/members'
+import { Route as ProjectsProjectIdSettingsAuditLogRouteImport } from './routes/projects/$projectId/settings/audit-log'
 import { Route as ProjectsProjectIdEnvironmentsEnvIdRouteImport } from './routes/projects/$projectId/environments/$envId'
 
 const SettingsRoute = SettingsRouteImport.update({
@@ -69,23 +70,29 @@ const ProjectsProjectIdSettingsRoute =
     path: '/settings',
     getParentRoute: () => ProjectsProjectIdRoute,
   } as any)
-const ProjectsProjectIdMembersRoute =
-  ProjectsProjectIdMembersRouteImport.update({
-    id: '/members',
-    path: '/members',
-    getParentRoute: () => ProjectsProjectIdRoute,
-  } as any)
-const ProjectsProjectIdAuditLogRoute =
-  ProjectsProjectIdAuditLogRouteImport.update({
-    id: '/audit-log',
-    path: '/audit-log',
-    getParentRoute: () => ProjectsProjectIdRoute,
-  } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsProjectIdSettingsIndexRoute =
+  ProjectsProjectIdSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsMembersRoute =
+  ProjectsProjectIdSettingsMembersRouteImport.update({
+    id: '/members',
+    path: '/members',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
+const ProjectsProjectIdSettingsAuditLogRoute =
+  ProjectsProjectIdSettingsAuditLogRouteImport.update({
+    id: '/audit-log',
+    path: '/audit-log',
+    getParentRoute: () => ProjectsProjectIdSettingsRoute,
+  } as any)
 const ProjectsProjectIdEnvironmentsEnvIdRoute =
   ProjectsProjectIdEnvironmentsEnvIdRouteImport.update({
     id: '/environments/$envId',
@@ -102,11 +109,12 @@ export interface FileRoutesByFullPath {
   '/auth/device': typeof AuthDeviceRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/projects/$projectId/audit-log': typeof ProjectsProjectIdAuditLogRoute
-  '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
-  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
+  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
   '/projects/$projectId/environments/$envId': typeof ProjectsProjectIdEnvironmentsEnvIdRoute
+  '/projects/$projectId/settings/audit-log': typeof ProjectsProjectIdSettingsAuditLogRoute
+  '/projects/$projectId/settings/members': typeof ProjectsProjectIdSettingsMembersRoute
+  '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -116,11 +124,11 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/auth/device': typeof AuthDeviceRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/projects/$projectId/audit-log': typeof ProjectsProjectIdAuditLogRoute
-  '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
-  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
   '/projects/$projectId': typeof ProjectsProjectIdIndexRoute
   '/projects/$projectId/environments/$envId': typeof ProjectsProjectIdEnvironmentsEnvIdRoute
+  '/projects/$projectId/settings/audit-log': typeof ProjectsProjectIdSettingsAuditLogRoute
+  '/projects/$projectId/settings/members': typeof ProjectsProjectIdSettingsMembersRoute
+  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -132,11 +140,12 @@ export interface FileRoutesById {
   '/auth/device': typeof AuthDeviceRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/projects/$projectId/audit-log': typeof ProjectsProjectIdAuditLogRoute
-  '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
-  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
+  '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRouteWithChildren
   '/projects/$projectId/': typeof ProjectsProjectIdIndexRoute
   '/projects/$projectId/environments/$envId': typeof ProjectsProjectIdEnvironmentsEnvIdRoute
+  '/projects/$projectId/settings/audit-log': typeof ProjectsProjectIdSettingsAuditLogRoute
+  '/projects/$projectId/settings/members': typeof ProjectsProjectIdSettingsMembersRoute
+  '/projects/$projectId/settings/': typeof ProjectsProjectIdSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -149,11 +158,12 @@ export interface FileRouteTypes {
     | '/auth/device'
     | '/projects/$projectId'
     | '/api/auth/$'
-    | '/projects/$projectId/audit-log'
-    | '/projects/$projectId/members'
     | '/projects/$projectId/settings'
     | '/projects/$projectId/'
     | '/projects/$projectId/environments/$envId'
+    | '/projects/$projectId/settings/audit-log'
+    | '/projects/$projectId/settings/members'
+    | '/projects/$projectId/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -163,11 +173,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/auth/device'
     | '/api/auth/$'
-    | '/projects/$projectId/audit-log'
-    | '/projects/$projectId/members'
-    | '/projects/$projectId/settings'
     | '/projects/$projectId'
     | '/projects/$projectId/environments/$envId'
+    | '/projects/$projectId/settings/audit-log'
+    | '/projects/$projectId/settings/members'
+    | '/projects/$projectId/settings'
   id:
     | '__root__'
     | '/'
@@ -178,11 +188,12 @@ export interface FileRouteTypes {
     | '/auth/device'
     | '/projects/$projectId'
     | '/api/auth/$'
-    | '/projects/$projectId/audit-log'
-    | '/projects/$projectId/members'
     | '/projects/$projectId/settings'
     | '/projects/$projectId/'
     | '/projects/$projectId/environments/$envId'
+    | '/projects/$projectId/settings/audit-log'
+    | '/projects/$projectId/settings/members'
+    | '/projects/$projectId/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -261,26 +272,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdSettingsRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }
-    '/projects/$projectId/members': {
-      id: '/projects/$projectId/members'
-      path: '/members'
-      fullPath: '/projects/$projectId/members'
-      preLoaderRoute: typeof ProjectsProjectIdMembersRouteImport
-      parentRoute: typeof ProjectsProjectIdRoute
-    }
-    '/projects/$projectId/audit-log': {
-      id: '/projects/$projectId/audit-log'
-      path: '/audit-log'
-      fullPath: '/projects/$projectId/audit-log'
-      preLoaderRoute: typeof ProjectsProjectIdAuditLogRouteImport
-      parentRoute: typeof ProjectsProjectIdRoute
-    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId/settings/': {
+      id: '/projects/$projectId/settings/'
+      path: '/'
+      fullPath: '/projects/$projectId/settings/'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsIndexRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/members': {
+      id: '/projects/$projectId/settings/members'
+      path: '/members'
+      fullPath: '/projects/$projectId/settings/members'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsMembersRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
+    }
+    '/projects/$projectId/settings/audit-log': {
+      id: '/projects/$projectId/settings/audit-log'
+      path: '/audit-log'
+      fullPath: '/projects/$projectId/settings/audit-log'
+      preLoaderRoute: typeof ProjectsProjectIdSettingsAuditLogRouteImport
+      parentRoute: typeof ProjectsProjectIdSettingsRoute
     }
     '/projects/$projectId/environments/$envId': {
       id: '/projects/$projectId/environments/$envId'
@@ -292,18 +310,34 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ProjectsProjectIdSettingsRouteChildren {
+  ProjectsProjectIdSettingsAuditLogRoute: typeof ProjectsProjectIdSettingsAuditLogRoute
+  ProjectsProjectIdSettingsMembersRoute: typeof ProjectsProjectIdSettingsMembersRoute
+  ProjectsProjectIdSettingsIndexRoute: typeof ProjectsProjectIdSettingsIndexRoute
+}
+
+const ProjectsProjectIdSettingsRouteChildren: ProjectsProjectIdSettingsRouteChildren =
+  {
+    ProjectsProjectIdSettingsAuditLogRoute:
+      ProjectsProjectIdSettingsAuditLogRoute,
+    ProjectsProjectIdSettingsMembersRoute:
+      ProjectsProjectIdSettingsMembersRoute,
+    ProjectsProjectIdSettingsIndexRoute: ProjectsProjectIdSettingsIndexRoute,
+  }
+
+const ProjectsProjectIdSettingsRouteWithChildren =
+  ProjectsProjectIdSettingsRoute._addFileChildren(
+    ProjectsProjectIdSettingsRouteChildren,
+  )
+
 interface ProjectsProjectIdRouteChildren {
-  ProjectsProjectIdAuditLogRoute: typeof ProjectsProjectIdAuditLogRoute
-  ProjectsProjectIdMembersRoute: typeof ProjectsProjectIdMembersRoute
-  ProjectsProjectIdSettingsRoute: typeof ProjectsProjectIdSettingsRoute
+  ProjectsProjectIdSettingsRoute: typeof ProjectsProjectIdSettingsRouteWithChildren
   ProjectsProjectIdIndexRoute: typeof ProjectsProjectIdIndexRoute
   ProjectsProjectIdEnvironmentsEnvIdRoute: typeof ProjectsProjectIdEnvironmentsEnvIdRoute
 }
 
 const ProjectsProjectIdRouteChildren: ProjectsProjectIdRouteChildren = {
-  ProjectsProjectIdAuditLogRoute: ProjectsProjectIdAuditLogRoute,
-  ProjectsProjectIdMembersRoute: ProjectsProjectIdMembersRoute,
-  ProjectsProjectIdSettingsRoute: ProjectsProjectIdSettingsRoute,
+  ProjectsProjectIdSettingsRoute: ProjectsProjectIdSettingsRouteWithChildren,
   ProjectsProjectIdIndexRoute: ProjectsProjectIdIndexRoute,
   ProjectsProjectIdEnvironmentsEnvIdRoute:
     ProjectsProjectIdEnvironmentsEnvIdRoute,

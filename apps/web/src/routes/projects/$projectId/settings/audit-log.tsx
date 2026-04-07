@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { queryAuditLog } from '~/lib/server-fns'
 import type { AuditEntry } from '~/lib/api'
 
-export const Route = createFileRoute('/projects/$projectId/audit-log')({
+export const Route = createFileRoute('/projects/$projectId/settings/audit-log')({
   loader: async ({ params }) => {
     return queryAuditLog({ data: { projectId: params.projectId, limit: 50 } })
   },
@@ -99,29 +99,29 @@ function AuditLogPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b">
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Time</th>
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Action</th>
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Resource</th>
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Actor</th>
-                <th className="py-3 text-left text-sm font-medium text-muted-foreground">IP</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Time</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Action</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Resource</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Actor</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">IP</th>
               </tr>
             </thead>
             <tbody>
               {entries.map((entry) => (
                 <tr key={entry.id} className="border-b last:border-0">
-                  <td className="py-3 pr-4 text-xs text-muted-foreground">
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
                     {new Date(entry.created_at).toLocaleString()}
                   </td>
-                  <td className="py-3 pr-4 font-mono text-sm">{entry.action}</td>
-                  <td className="py-3 pr-4 text-sm text-muted-foreground">
+                  <td className="px-4 py-3 font-mono text-sm">{entry.action}</td>
+                  <td className="px-4 py-3 text-sm text-muted-foreground">
                     {entry.resource_type
                       ? `${entry.resource_type}${entry.resource_id ? `:${entry.resource_id}` : ''}`
                       : '—'}
                   </td>
-                  <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
+                  <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                     {entry.user_id ?? entry.service_token_id ?? '—'}
                   </td>
-                  <td className="py-3 text-xs text-muted-foreground">{entry.ip_address}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{entry.ip_address}</td>
                 </tr>
               ))}
             </tbody>

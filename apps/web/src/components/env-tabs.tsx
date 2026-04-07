@@ -14,8 +14,6 @@ export function EnvTabs({ projectId }: Props) {
 
   const tabs: Tab[] = [
     { label: 'Environments', to: `/projects/${projectId}` },
-    { label: 'Members', to: `/projects/${projectId}/members` },
-    { label: 'Audit Log', to: `/projects/${projectId}/audit-log` },
     { label: 'Settings', to: `/projects/${projectId}/settings` },
   ]
 

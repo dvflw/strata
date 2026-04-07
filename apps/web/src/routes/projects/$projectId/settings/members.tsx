@@ -4,7 +4,7 @@ import { listMembers } from '~/lib/server-fns'
 import { MemberRow } from '~/components/member-row'
 import type { Membership } from '~/lib/api'
 
-export const Route = createFileRoute('/projects/$projectId/members')({
+export const Route = createFileRoute('/projects/$projectId/settings/members')({
   loader: async ({ params }) => {
     return listMembers({ data: { projectId: params.projectId } })
   },
@@ -47,10 +47,10 @@ function MembersPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b">
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">User ID</th>
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Role</th>
-                <th className="py-3 pr-4 text-left text-sm font-medium text-muted-foreground">Added</th>
-                <th className="py-3 text-right text-sm font-medium text-muted-foreground">Actions</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">User ID</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Role</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Added</th>
+                <th className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">Actions</th>
               </tr>
             </thead>
             <tbody>

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { listEnvironments, createEnvironment } from '~/lib/server-fns'
 import type { Environment } from '~/lib/api'
@@ -12,6 +12,7 @@ export const Route = createFileRoute('/projects/$projectId/')({
 
 function EnvironmentsPage() {
   const { projectId } = Route.useParams()
+  const navigate = useNavigate()
   const initialEnvs = Route.useLoaderData()
   const [envs, setEnvs] = useState<Environment[]>(initialEnvs)
   const [creating, setCreating] = useState(false)
@@ -26,9 +27,10 @@ function EnvironmentsPage() {
     setError(null)
     try {
       const env = await createEnvironment({ data: { projectId, name: newName.trim() } })
-      setEnvs((prev) => [...prev, env])
-      setNewName('')
-      setCreating(false)
+      navigate({
+        to: '/projects/$projectId/environments/$envId',
+        params: { projectId, envId: env.id },
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create environment')
     } finally {

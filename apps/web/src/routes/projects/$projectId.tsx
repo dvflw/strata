@@ -12,7 +12,6 @@ export const Route = createFileRoute('/projects/$projectId')({
 })
 
 function ProjectLayout() {
-  const project = Route.useLoaderData()
   const { projectId } = Route.useParams()
 
   return (
@@ -20,7 +19,6 @@ function ProjectLayout() {
       <Nav />
       <main className="py-6">
         <Container>
-          <h1 className="mb-4 text-2xl font-bold">{project.name}</h1>
           <EnvTabs projectId={projectId} />
           <div className="mt-6">
             <Outlet />

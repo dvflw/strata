@@ -1,5 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { signOut, useSession } from '~/lib/auth-client'
+import { Container } from '~/components/layout/container'
 
 export function Nav() {
   const navigate = useNavigate()
@@ -12,7 +13,8 @@ export function Nav() {
 
   return (
     <header className="border-b bg-card">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
+      <Container>
+        <div className="flex h-14 items-center justify-between gap-4">
         <Link
           to={session?.user ? '/dashboard' : '/'}
           className="text-lg font-bold tracking-tight"
@@ -33,7 +35,8 @@ export function Nav() {
             Sign out
           </button>
         </nav>
-      </div>
+        </div>
+      </Container>
     </header>
   )
 }
