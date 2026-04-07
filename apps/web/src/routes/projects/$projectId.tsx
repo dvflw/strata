@@ -1,7 +1,8 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { Nav } from '~/components/nav'
 import { Container } from '~/components/layout/container'
-import { EnvTabs } from '~/components/env-tabs'
+import { ProjectSidebar } from '~/components/project-sidebar'
+import { SidebarProvider, SidebarInset } from '~/components/ui/sidebar'
 import { getProject } from '~/lib/server-fns'
 
 export const Route = createFileRoute('/projects/$projectId')({
@@ -12,19 +13,23 @@ export const Route = createFileRoute('/projects/$projectId')({
 })
 
 function ProjectLayout() {
+  const project = Route.useLoaderData()
   const { projectId } = Route.useParams()
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <Nav />
-      <main className="py-6">
-        <Container>
-          <EnvTabs projectId={projectId} />
-          <div className="mt-6">
-            <Outlet />
-          </div>
-        </Container>
-      </main>
+      <SidebarProvider style={{ minHeight: 0 }} className="flex-1">
+        <ProjectSidebar project={project} projectId={projectId} />
+        <SidebarInset>
+          <main className="py-6">
+            <Container>
+              <h1 className="mb-6 text-2xl font-bold tracking-tight">{project.name}</h1>
+              <Outlet />
+            </Container>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
     </div>
   )
 }

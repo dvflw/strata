@@ -78,9 +78,15 @@ function SecretsPage() {
     upsertMany(entries)
   }
 
-  async function handleUpdate(key: string, value: string) {
-    const secret = await updateSecret({ data: { envId, key, value } })
-    setSecrets((prev) => prev.map((s) => (s.key === key ? secret : s)))
+  async function handleUpdate(oldKey: string, newKey: string, value: string) {
+    if (oldKey !== newKey) {
+      await deleteSecret({ data: { envId, key: oldKey } })
+      const secret = await setSecret({ data: { envId, key: newKey, value } })
+      setSecrets((prev) => prev.map((s) => (s.key === oldKey ? secret : s)))
+    } else {
+      const secret = await updateSecret({ data: { envId, key: oldKey, value } })
+      setSecrets((prev) => prev.map((s) => (s.key === oldKey ? secret : s)))
+    }
   }
 
   async function handleDelete(key: string) {

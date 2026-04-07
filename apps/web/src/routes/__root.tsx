@@ -1,5 +1,6 @@
 import { createRootRoute, Outlet, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { TooltipProvider } from '~/components/ui/tooltip'
 import '../styles/globals.css'
 
 function RootDocument({ children }: { children: ReactNode }) {
@@ -11,7 +12,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         <title>Strata</title>
       </head>
       <body>
-        {children}
+        <TooltipProvider>
+          {children}
+        </TooltipProvider>
         <Scripts />
       </body>
     </html>

@@ -11,13 +11,14 @@ import {
 
 type Props = {
   secret: Secret
-  onUpdate: (key: string, value: string) => Promise<void>
+  onUpdate: (oldKey: string, newKey: string, value: string) => Promise<void>
   onDelete: (key: string) => Promise<void>
 }
 
 export function SecretRow({ secret, onUpdate, onDelete }: Props) {
   const [revealed, setRevealed] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [editKey, setEditKey] = useState(secret.key)
   const [value, setValue] = useState(secret.value)
   const [saving, setSaving] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -25,7 +26,7 @@ export function SecretRow({ secret, onUpdate, onDelete }: Props) {
   async function handleSave() {
     setSaving(true)
     try {
-      await onUpdate(secret.key, value)
+      await onUpdate(secret.key, editKey, value)
       setEditing(false)
     } finally {
       setSaving(false)
@@ -43,7 +44,19 @@ export function SecretRow({ secret, onUpdate, onDelete }: Props) {
       <td className="w-12 px-2 py-3 text-center text-xs text-muted-foreground tabular-nums">
         v{secret.version}
       </td>
-      <td className="px-2 py-3 font-mono text-sm">{secret.key}</td>
+      <td className="px-2 py-3">
+        {editing ? (
+          <input
+            type="text"
+            value={editKey}
+            onChange={(e) => setEditKey(e.target.value)}
+            className="w-full rounded-sm border bg-background px-2 py-1 font-mono text-sm"
+            autoFocus
+          />
+        ) : (
+          <span className="font-mono text-sm">{secret.key}</span>
+        )}
+      </td>
       <td className="min-w-0 px-2 py-3">
         {editing ? (
           <input
@@ -51,7 +64,6 @@ export function SecretRow({ secret, onUpdate, onDelete }: Props) {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             className="w-full rounded-sm border bg-background px-2 py-1 font-mono text-sm"
-            autoFocus
           />
         ) : (
           <div className="block max-w-full overflow-hidden font-mono text-sm">
@@ -71,6 +83,7 @@ export function SecretRow({ secret, onUpdate, onDelete }: Props) {
                 variant="ghost"
                 onClick={() => {
                   setEditing(false)
+                  setEditKey(secret.key)
                   setValue(secret.value)
                 }}
               >
