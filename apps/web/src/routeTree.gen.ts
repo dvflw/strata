@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as AuthDeviceRouteImport } from './routes/auth/device'
@@ -19,6 +20,7 @@ import { Route as ProjectsProjectIdIndexRouteImport } from './routes/projects/$p
 import { Route as ProjectsProjectIdSettingsRouteImport } from './routes/projects/$projectId/settings'
 import { Route as ProjectsProjectIdMembersRouteImport } from './routes/projects/$projectId/members'
 import { Route as ProjectsProjectIdAuditLogRouteImport } from './routes/projects/$projectId/audit-log'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ProjectsProjectIdEnvironmentsEnvIdRouteImport } from './routes/projects/$projectId/environments/$envId'
 
 const SettingsRoute = SettingsRouteImport.update({
@@ -34,6 +36,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -74,6 +81,11 @@ const ProjectsProjectIdAuditLogRoute =
     path: '/audit-log',
     getParentRoute: () => ProjectsProjectIdRoute,
   } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsProjectIdEnvironmentsEnvIdRoute =
   ProjectsProjectIdEnvironmentsEnvIdRouteImport.update({
     id: '/environments/$envId',
@@ -83,11 +95,13 @@ const ProjectsProjectIdEnvironmentsEnvIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/auth/device': typeof AuthDeviceRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/projects/$projectId/audit-log': typeof ProjectsProjectIdAuditLogRoute
   '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
@@ -96,10 +110,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/auth/device': typeof AuthDeviceRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/projects/$projectId/audit-log': typeof ProjectsProjectIdAuditLogRoute
   '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
@@ -109,11 +125,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/settings': typeof SettingsRoute
   '/auth/device': typeof AuthDeviceRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/projects/$projectId/audit-log': typeof ProjectsProjectIdAuditLogRoute
   '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
   '/projects/$projectId/settings': typeof ProjectsProjectIdSettingsRoute
@@ -124,11 +142,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dashboard'
     | '/login'
     | '/register'
     | '/settings'
     | '/auth/device'
     | '/projects/$projectId'
+    | '/api/auth/$'
     | '/projects/$projectId/audit-log'
     | '/projects/$projectId/members'
     | '/projects/$projectId/settings'
@@ -137,10 +157,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dashboard'
     | '/login'
     | '/register'
     | '/settings'
     | '/auth/device'
+    | '/api/auth/$'
     | '/projects/$projectId/audit-log'
     | '/projects/$projectId/members'
     | '/projects/$projectId/settings'
@@ -149,11 +171,13 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/dashboard'
     | '/login'
     | '/register'
     | '/settings'
     | '/auth/device'
     | '/projects/$projectId'
+    | '/api/auth/$'
     | '/projects/$projectId/audit-log'
     | '/projects/$projectId/members'
     | '/projects/$projectId/settings'
@@ -163,11 +187,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   SettingsRoute: typeof SettingsRoute
   AuthDeviceRoute: typeof AuthDeviceRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRouteWithChildren
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -191,6 +217,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -242,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdAuditLogRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$projectId/environments/$envId': {
       id: '/projects/$projectId/environments/$envId'
       path: '/environments/$envId'
@@ -274,12 +314,23 @@ const ProjectsProjectIdRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   SettingsRoute: SettingsRoute,
   AuthDeviceRoute: AuthDeviceRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRouteWithChildren,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}

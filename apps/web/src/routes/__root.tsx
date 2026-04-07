@@ -1,4 +1,4 @@
-import { createRootRoute, Outlet, ScrollRestoration, Scripts } from '@tanstack/react-router'
+import { createRootRoute, Outlet, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import '../styles/globals.css'
 
@@ -12,7 +12,6 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
-        <ScrollRestoration />
         <Scripts />
       </body>
     </html>

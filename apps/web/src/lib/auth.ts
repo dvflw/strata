@@ -1,12 +1,15 @@
 import { betterAuth } from 'better-auth'
+import { Pool } from 'pg'
+
+const pool = new Pool({
+  connectionString: process.env['DATABASE_URL'],
+})
 
 export const auth = betterAuth({
-  database: {
-    provider: 'pg',
-    url: process.env['DATABASE_URL'] ?? '',
-  },
+  database: pool,
   emailAndPassword: {
     enabled: true,
   },
+  baseURL: process.env['BETTER_AUTH_URL'] ?? 'http://localhost:3000',
   trustedOrigins: [process.env['BETTER_AUTH_URL'] ?? 'http://localhost:3000'],
 })

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://misojs.dev/miso.schema.json",
+  "scripts": "./scripts",
+  "shell": "zsh",
+  "tui": "tabbed",
+  "repo": {
+    "tasks": {
+      "dev": {
+        "concurrent": ["dev/web", "dev/server"]
+      },
+      "build": {
+        "concurrent": ["build/server", "build/cli", "build/web"]
+      }
+    }
+  },
+  "flags": {
+    "dev": ["--env"]
+  },
+  "env": [
+    {
+      "path": "apps/server/.env.local",
+      "label": "server",
+      "required": "all",
+      "variables": {
+        "DATABASE_URL": {
+          "type": "url",
+          "schemes": ["postgres", "postgresql"]
+        },
+        "STRATA_MASTER_KEY": { "type": "string", "min": 40 },
+        "PORT": { "type": "port", "optional": true }
+      }
+    },
+    {
+      "path": "apps/web/.env.local",
+      "label": "web",
+      "required": "all",
+      "variables": {
+        "DATABASE_URL": {
+          "type": "url",
+          "schemes": ["postgres", "postgresql"]
+        },
+        "STRATA_API_URL": "url"
+      }
+    }
+  ]
+}

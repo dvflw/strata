@@ -1,5 +1,8 @@
 {
   "name": "strata",
   "private": true,
-  "workspaces": ["apps/web"]
+  "packageManager": "bun@1.3.10",
+  "workspaces": [
+    "apps/web"
+  ]
 }
