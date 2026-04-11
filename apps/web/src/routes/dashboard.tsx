@@ -1,14 +1,16 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
+import { Plus } from 'lucide-react'
 import {
   useReactTable,
   getCoreRowModel,
-  flexRender,
   createColumnHelper,
 } from '@tanstack/react-table'
 import { useSession } from '~/lib/auth-client'
 import { Nav } from '~/components/nav'
 import { Container } from '~/components/layout/container'
+import { Button } from '~/components/ui/button'
+import { Input } from '~/components/ui/input'
 import { listProjects, createProject } from '~/lib/server-fns'
 import type { Project } from '~/lib/api'
 
@@ -97,12 +99,10 @@ function DashboardPage() {
           <div className="mb-6 flex items-center justify-between gap-4">
             <h1 className="text-2xl font-bold">Projects</h1>
             {!creating && (
-              <button
-                onClick={() => setCreating(true)}
-                className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-              >
+              <Button variant="outline-primary" onClick={() => setCreating(true)}>
+                <Plus />
                 New project
-              </button>
+              </Button>
             )}
           </div>
 
@@ -115,37 +115,32 @@ function DashboardPage() {
                 <label htmlFor="project-name" className="text-sm font-medium">
                   Project name
                 </label>
-                <input
+                <Input
                   id="project-name"
                   type="text"
                   required
                   autoFocus
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="rounded-sm border bg-background px-3 py-2 text-sm"
                   placeholder="my-project"
                 />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
               <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
-                >
+                <Button type="submit" disabled={submitting}>
                   {submitting ? 'Creating…' : 'Create'}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setCreating(false)
                     setNewName('')
                     setError(null)
                   }}
-                  className="rounded-sm border px-4 py-2 text-sm hover:bg-accent"
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </form>
           )}
@@ -155,43 +150,20 @@ function DashboardPage() {
               <p className="text-muted-foreground">No projects yet. Create your first one.</p>
             </div>
           ) : (
-            <div className="rounded-sm border bg-card shadow-sm">
-              <table className="w-full">
-                <thead>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <tr key={headerGroup.id} className="border-b">
-                      {headerGroup.headers.map((header) => (
-                        <th
-                          key={header.id}
-                          className="px-4 py-3 text-left text-sm font-medium text-muted-foreground"
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                        </th>
-                      ))}
-                    </tr>
-                  ))}
-                </thead>
-                <tbody>
-                  {table.getRowModel().rows.map((row) => (
-                    <tr
-                      key={row.id}
-                      className="cursor-pointer border-b last:border-0 hover:bg-accent"
-                      onClick={() =>
-                        navigate({
-                          to: '/projects/$projectId',
-                          params: { projectId: row.original.id },
-                        })
-                      }
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id} className="px-4 py-3 text-sm">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="flex flex-col gap-2">
+              {table.getRowModel().rows.map((row) => (
+                <Link
+                  key={row.original.id}
+                  to="/projects/$projectId"
+                  params={{ projectId: row.original.id }}
+                  className="selection-frame flex items-center justify-between rounded-sm border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary"
+                >
+                  <span className="font-medium">{row.original.name}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {new Date(row.original.created_at).toLocaleDateString()}
+                  </span>
+                </Link>
+              ))}
             </div>
           )}
         </Container>

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useSession } from '~/lib/auth-client'
+import { Button } from '~/components/ui/button'
 
 export const Route = createFileRoute('/')({
   component: LandingPage,
@@ -19,26 +20,17 @@ function LandingPage() {
 
       <div className="flex gap-3">
         {session?.user ? (
-          <Link
-            to="/dashboard"
-            className="rounded-sm bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground"
-          >
-            Go to dashboard
-          </Link>
+          <Button variant="outline-primary" size="lg" asChild>
+            <Link to="/dashboard">Go to dashboard</Link>
+          </Button>
         ) : (
           <>
-            <Link
-              to="/login"
-              className="rounded-sm bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/register"
-              className="rounded-sm border px-6 py-2.5 text-sm font-medium hover:bg-accent"
-            >
-              Create account
-            </Link>
+            <Button variant="outline-primary" size="lg" asChild>
+              <Link to="/login">Sign in</Link>
+            </Button>
+            <Button variant="outline" size="lg" asChild>
+              <Link to="/register">Create account</Link>
+            </Button>
           </>
         )}
       </div>

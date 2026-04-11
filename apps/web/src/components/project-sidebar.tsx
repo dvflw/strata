@@ -1,11 +1,14 @@
-import { Link, useRouterState } from '@tanstack/react-router'
-import { Layers, Settings } from 'lucide-react'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { CogIcon, Layers, LogOutIcon, Settings, UserIcon } from 'lucide-react'
 import type { Project } from '~/lib/api'
+import { signOut } from '~/lib/auth-client'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -14,6 +17,12 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from '~/components/ui/sidebar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
 
 type Props = {
   project: Project
@@ -22,6 +31,12 @@ type Props = {
 
 export function ProjectSidebar({ project, projectId }: Props) {
   const location = useRouterState({ select: (s) => s.location.pathname })
+  const navigate = useNavigate()
+
+  async function handleSignOut() {
+    await signOut()
+    navigate({ to: '/login' })
+  }
 
   const isEnvsActive =
     location === `/projects/${projectId}` ||
@@ -34,16 +49,23 @@ export function ProjectSidebar({ project, projectId }: Props) {
 
   return (
     <Sidebar collapsible="none" className="border-r">
-      <SidebarHeader className="px-4 py-3 border-b">
-        <p className="text-sm font-semibold truncate">{project.name}</p>
+      <SidebarHeader className="flex-row items-center gap-0 px-4 py-6">
+        <Link to="/dashboard" className="text-3xl font-bold tracking-tight">
+          Strata
+        </Link>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
+          <SidebarGroupLabel className="truncate">{project.name}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isEnvsActive}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isEnvsActive}
+                  className="selection-frame overflow-visible border border-transparent hover:border-primary hover:bg-transparent data-[active=true]:bg-foreground/5 data-[active=true]:text-primary"
+                >
                   <Link to="/projects/$projectId" params={{ projectId }}>
                     <Layers />
                     <span>Environments</span>
@@ -52,7 +74,11 @@ export function ProjectSidebar({ project, projectId }: Props) {
               </SidebarMenuItem>
 
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isSettingsActive}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isSettingsActive}
+                  className="selection-frame overflow-visible border border-transparent hover:border-primary hover:bg-transparent data-[active=true]:bg-foreground/5 data-[active=true]:text-primary"
+                >
                   <Link to="/projects/$projectId/settings" params={{ projectId }}>
                     <Settings />
                     <span>Settings</span>
@@ -62,14 +88,22 @@ export function ProjectSidebar({ project, projectId }: Props) {
                 {isSettingsActive && (
                   <SidebarMenuSub>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton asChild isActive={isGeneralActive}>
+                      <SidebarMenuSubButton
+                        asChild
+                        isActive={isGeneralActive}
+                        className="selection-frame overflow-visible border border-transparent hover:border-primary hover:bg-transparent data-[active=true]:bg-foreground/5 data-[active=true]:font-medium data-[active=true]:text-primary"
+                      >
                         <Link to="/projects/$projectId/settings" params={{ projectId }}>
                           General
                         </Link>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton asChild isActive={isMembersActive}>
+                      <SidebarMenuSubButton
+                        asChild
+                        isActive={isMembersActive}
+                        className="selection-frame overflow-visible border border-transparent hover:border-primary hover:bg-transparent data-[active=true]:bg-foreground/5 data-[active=true]:font-medium data-[active=true]:text-primary"
+                      >
                         <Link
                           to="/projects/$projectId/settings/members"
                           params={{ projectId }}
@@ -79,7 +113,11 @@ export function ProjectSidebar({ project, projectId }: Props) {
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton asChild isActive={isAuditActive}>
+                      <SidebarMenuSubButton
+                        asChild
+                        isActive={isAuditActive}
+                        className="selection-frame overflow-visible border border-transparent hover:border-primary hover:bg-transparent data-[active=true]:bg-foreground/5 data-[active=true]:font-medium data-[active=true]:text-primary"
+                      >
                         <Link
                           to="/projects/$projectId/settings/audit-log"
                           params={{ projectId }}
@@ -95,6 +133,33 @@ export function ProjectSidebar({ project, projectId }: Props) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter className="p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton className="hover:bg-foreground/5">
+                  <UserIcon />
+                  <span>Account</span>
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="w-[var(--radix-dropdown-menu-trigger-width)]">
+                <DropdownMenuItem asChild>
+                  <Link to="/settings">
+                    <CogIcon />
+                    Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={handleSignOut}>
+                  <LogOutIcon />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }

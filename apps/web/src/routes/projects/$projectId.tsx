@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { Nav } from '~/components/nav'
 import { Container } from '~/components/layout/container'
 import { ProjectSidebar } from '~/components/project-sidebar'
 import { SidebarProvider, SidebarInset } from '~/components/ui/sidebar'
@@ -17,19 +16,15 @@ function ProjectLayout() {
   const { projectId } = Route.useParams()
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <Nav />
-      <SidebarProvider style={{ minHeight: 0 }} className="flex-1">
-        <ProjectSidebar project={project} projectId={projectId} />
-        <SidebarInset>
-          <main className="py-6">
-            <Container>
-              <h1 className="mb-6 text-2xl font-bold tracking-tight">{project.name}</h1>
-              <Outlet />
-            </Container>
-          </main>
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
+    <SidebarProvider className="h-dvh">
+      <ProjectSidebar project={project} projectId={projectId} />
+      <SidebarInset className="flex min-h-0 flex-col overflow-hidden">
+        <main className="flex-1 overflow-auto py-6">
+          <Container>
+            <Outlet />
+          </Container>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

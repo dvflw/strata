@@ -1,7 +1,10 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { listEnvironments, createEnvironment } from '~/lib/server-fns'
 import type { Environment } from '~/lib/api'
+import { Button } from '~/components/ui/button'
+import { Input } from '~/components/ui/input'
 
 export const Route = createFileRoute('/projects/$projectId/')({
   loader: async ({ params }) => {
@@ -43,12 +46,10 @@ function EnvironmentsPage() {
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="text-lg font-semibold">Environments</h2>
         {!creating && (
-          <button
-            onClick={() => setCreating(true)}
-            className="rounded-sm bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-          >
+          <Button variant="outline-primary" onClick={() => setCreating(true)}>
+            <Plus />
             New environment
-          </button>
+          </Button>
         )}
       </div>
 
@@ -61,37 +62,32 @@ function EnvironmentsPage() {
             <label htmlFor="env-name" className="text-sm font-medium">
               Environment name
             </label>
-            <input
+            <Input
               id="env-name"
               type="text"
               required
               autoFocus
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="rounded-sm border bg-background px-3 py-2 text-sm"
               placeholder="production"
             />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
-            >
+            <Button type="submit" disabled={submitting}>
               {submitting ? 'Creating…' : 'Create'}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
               onClick={() => {
                 setCreating(false)
                 setNewName('')
                 setError(null)
               }}
-              className="rounded-sm border px-4 py-2 text-sm hover:bg-accent"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -107,7 +103,7 @@ function EnvironmentsPage() {
               key={env.id}
               to="/projects/$projectId/environments/$envId"
               params={{ projectId, envId: env.id }}
-              className="flex items-center justify-between rounded-sm border bg-card p-4 shadow-sm hover:bg-accent"
+              className="selection-frame flex items-center justify-between rounded-sm border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary"
             >
               <span className="font-medium">{env.name}</span>
               <span className="text-sm text-muted-foreground">
