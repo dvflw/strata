@@ -49,7 +49,7 @@ func main() {
 	secretsSvc := service.NewSecrets(s, enc)
 	auth := middleware.NewAuth(s, s)
 	audit := middleware.NewAuditLogger(s)
-	r := router.New(s, secretsSvc, auth, audit)
+	r := router.New(s, secretsSvc, auth, audit, cfg.WebURL)
 
 	addr := fmt.Sprintf(":%d", cfg.Port)
 	srv := &http.Server{

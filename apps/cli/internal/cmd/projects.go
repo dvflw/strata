@@ -2,7 +2,10 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 
+	"github.com/charmbracelet/bubbles/table"
+	"github.com/mattn/go-isatty"
 	"github.com/mikekenway/strata/apps/cli/internal/api"
 	"github.com/mikekenway/strata/apps/cli/internal/tui"
 )
@@ -23,12 +26,35 @@ func ProjectsList(app *App) error {
 		return nil
 	}
 
-	rows := make([][]string, len(projects))
-	for idx, proj := range projects {
-		rows[idx] = []string{proj.ID, proj.Name, proj.CreatedAt.Format("2006-01-02")}
+	if !isatty.IsTerminal(os.Stdout.Fd()) {
+		rows := make([][]string, len(projects))
+		for idx, proj := range projects {
+			rows[idx] = []string{proj.Name, proj.ID}
+		}
+		fmt.Print(tui.RenderTable([]string{"NAME", "ID"}, rows))
+		return nil
 	}
-	fmt.Print(tui.RenderTable([]string{"ID", "NAME", "CREATED"}, rows))
-	return nil
+
+	nameWidth := len("NAME")
+	for _, proj := range projects {
+		if len(proj.Name) > nameWidth {
+			nameWidth = len(proj.Name)
+		}
+	}
+	if nameWidth < 12 {
+		nameWidth = 12
+	}
+
+	columns := []table.Column{
+		{Title: "NAME", Width: nameWidth + 2},
+		{Title: "ID", Width: 38},
+	}
+	rows := make([]table.Row, len(projects))
+	for idx, proj := range projects {
+		rows[idx] = table.Row{proj.Name, proj.ID}
+	}
+
+	return tui.RunInteractiveTable(columns, rows, 1, "ID")
 }
 
 func ProjectsCreate(app *App, name string) error {

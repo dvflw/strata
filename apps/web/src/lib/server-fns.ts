@@ -78,6 +78,12 @@ export const listMembers = createServerFn({ method: 'GET' })
     return api.members.list(getSessionToken(), ctx.data.projectId)
   })
 
+export const approveDeviceCode = createServerFn({ method: 'POST' })
+  .inputValidator((data: { userCode: string }) => data)
+  .handler(async (ctx) => {
+    return api.deviceAuth.approve(getSessionToken(), ctx.data.userCode)
+  })
+
 export const queryAuditLog = createServerFn({ method: 'GET' })
   .inputValidator(
     (data: {

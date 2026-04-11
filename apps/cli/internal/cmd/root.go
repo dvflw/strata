@@ -27,7 +27,7 @@ func NewApp() (*App, error) {
 
 func (app *App) RequireServer() error {
 	if app.Config.Server == "" {
-		return fmt.Errorf("no server configured — run: strata config set-server <url>")
+		return fmt.Errorf("no server configured — run: strata config server <url>")
 	}
 	return nil
 }
@@ -35,7 +35,7 @@ func (app *App) RequireServer() error {
 func (app *App) RequireSession() (string, error) {
 	token, err := config.LoadSession(app.ConfigDir)
 	if err != nil || token == "" {
-		return "", fmt.Errorf("not logged in — run: strata login")
+		return "", fmt.Errorf("not logged in — run: strata auth login")
 	}
 	return token, nil
 }

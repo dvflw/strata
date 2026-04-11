@@ -12,7 +12,7 @@ import (
 	"github.com/mikekenway/strata/apps/server/internal/store"
 )
 
-func New(s *store.Store, secretsSvc *service.Secrets, auth *middleware.Auth, audit *middleware.AuditLogger) chi.Router {
+func New(s *store.Store, secretsSvc *service.Secrets, auth *middleware.Auth, audit *middleware.AuditLogger, webURL string) chi.Router {
 	r := chi.NewRouter()
 
 	r.Use(chimiddleware.RequestID)
@@ -30,6 +30,11 @@ func New(s *store.Store, secretsSvc *service.Secrets, auth *middleware.Auth, aud
 	members := handler.NewMembers(s)
 	auditH := handler.NewAudit(s)
 	oidc := handler.NewOIDCPolicies(s)
+	deviceAuth := handler.NewDeviceAuth(s, webURL)
+
+	// Unauthenticated device-code endpoints (the CLI calls these before it
+	// has a session token).
+	r.Mount("/auth/device", deviceAuth.PublicRoutes())
 
 	r.Group(func(r chi.Router) {
 		r.Use(auth.Authenticate)
@@ -41,6 +46,8 @@ func New(s *store.Store, secretsSvc *service.Secrets, auth *middleware.Auth, aud
 			w.WriteHeader(http.StatusOK)
 			json.NewEncoder(w).Encode(map[string]any{"data": identity}) //nolint:errcheck
 		})
+
+		r.Post("/auth/device/approve", deviceAuth.ApproveRoute)
 
 		r.Mount("/projects", projects.CollectionRoutes())
 

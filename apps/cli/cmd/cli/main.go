@@ -26,31 +26,26 @@ func main() {
 	command := args[0]
 
 	switch command {
-	case "login":
-		if err := cmd.Login(app); err != nil {
-			fatalf(err.Error())
-		}
+	case "auth":
+		runAuth(app, args[1:])
 
-	case "logout":
-		cmd.Logout(app)
+	case "project":
+		runProject(app, args[1:])
 
-	case "projects":
-		runProjects(app, args[1:])
+	case "env":
+		runEnv(app, args[1:])
 
-	case "environments":
-		runEnvironments(app, args[1:])
-
-	case "secrets":
-		runSecrets(app, args[1:])
-
-	case "tokens":
-		runTokens(app, args[1:])
+	case "secret":
+		runSecret(app, args[1:])
 
 	case "run":
 		runRun(app, args[1:])
 
 	case "config":
 		runConfig(app, args[1:])
+
+	case "help", "--help", "-h":
+		printUsage()
 
 	default:
 		fmt.Fprintf(os.Stderr, "unknown command: %s\n\n", command)
@@ -59,14 +54,83 @@ func main() {
 	}
 }
 
-func runProjects(app *cmd.App, args []string) {
+func runAuth(app *cmd.App, args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: strata projects <list|create|delete>")
+		fmt.Fprintln(os.Stderr, "usage: strata auth <login|logout|token>")
 		os.Exit(1)
 	}
 
 	switch args[0] {
-	case "list":
+	case "login":
+		if err := cmd.Login(app); err != nil {
+			fatalf(err.Error())
+		}
+
+	case "logout":
+		cmd.Logout(app)
+
+	case "token":
+		runAuthToken(app, args[1:])
+
+	default:
+		fatalf("unknown auth subcommand: %s", args[0])
+	}
+}
+
+func runAuthToken(app *cmd.App, args []string) {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "usage: strata auth token <create|ls|revoke>")
+		os.Exit(1)
+	}
+
+	envID := flagValue(args, "--env")
+
+	switch args[0] {
+	case "create":
+		if envID == "" {
+			fatalf("--env is required")
+		}
+		label := flagValue(args, "--label")
+		if label == "" {
+			label = "cli"
+		}
+		if err := cmd.TokensCreate(app, envID, label); err != nil {
+			fatalf(err.Error())
+		}
+
+	case "ls":
+		if envID == "" {
+			fatalf("--env is required")
+		}
+		if err := cmd.TokensList(app, envID); err != nil {
+			fatalf(err.Error())
+		}
+
+	case "revoke":
+		tokenID := flagValue(args, "--token")
+		if tokenID == "" && len(args) > 1 && !strings.HasPrefix(args[1], "--") {
+			tokenID = args[1]
+		}
+		if tokenID == "" {
+			fatalf("token id is required")
+		}
+		if err := cmd.TokensRevoke(app, tokenID); err != nil {
+			fatalf(err.Error())
+		}
+
+	default:
+		fatalf("unknown auth token subcommand: %s", args[0])
+	}
+}
+
+func runProject(app *cmd.App, args []string) {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "usage: strata project <ls|create|rm>")
+		os.Exit(1)
+	}
+
+	switch args[0] {
+	case "ls":
 		if err := cmd.ProjectsList(app); err != nil {
 			fatalf(err.Error())
 		}
@@ -83,7 +147,7 @@ func runProjects(app *cmd.App, args []string) {
 			fatalf(err.Error())
 		}
 
-	case "delete":
+	case "rm":
 		projectID := flagValue(args, "--project")
 		if projectID == "" && len(args) > 1 && !strings.HasPrefix(args[1], "--") {
 			projectID = args[1]
@@ -96,13 +160,13 @@ func runProjects(app *cmd.App, args []string) {
 		}
 
 	default:
-		fatalf("unknown projects subcommand: %s", args[0])
+		fatalf("unknown project subcommand: %s", args[0])
 	}
 }
 
-func runEnvironments(app *cmd.App, args []string) {
+func runEnv(app *cmd.App, args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: strata environments <list|create> --project <id>")
+		fmt.Fprintln(os.Stderr, "usage: strata env <list|create> --project <id>")
 		os.Exit(1)
 	}
 
@@ -133,20 +197,20 @@ func runEnvironments(app *cmd.App, args []string) {
 		}
 
 	default:
-		fatalf("unknown environments subcommand: %s", args[0])
+		fatalf("unknown env subcommand: %s", args[0])
 	}
 }
 
-func runSecrets(app *cmd.App, args []string) {
+func runSecret(app *cmd.App, args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: strata secrets <list|get|set|delete> --env <id>")
+		fmt.Fprintln(os.Stderr, "usage: strata secret <ls|get|set|rm> --env <id>")
 		os.Exit(1)
 	}
 
 	envID := flagValue(args, "--env")
 
 	switch args[0] {
-	case "list":
+	case "ls":
 		if envID == "" {
 			fatalf("--env is required")
 		}
@@ -183,7 +247,7 @@ func runSecrets(app *cmd.App, args []string) {
 			fatalf(err.Error())
 		}
 
-	case "delete":
+	case "rm":
 		if envID == "" {
 			fatalf("--env is required")
 		}
@@ -199,53 +263,7 @@ func runSecrets(app *cmd.App, args []string) {
 		}
 
 	default:
-		fatalf("unknown secrets subcommand: %s", args[0])
-	}
-}
-
-func runTokens(app *cmd.App, args []string) {
-	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: strata tokens <create|list|revoke> --env <id>")
-		os.Exit(1)
-	}
-
-	envID := flagValue(args, "--env")
-
-	switch args[0] {
-	case "create":
-		if envID == "" {
-			fatalf("--env is required")
-		}
-		label := flagValue(args, "--label")
-		if label == "" {
-			label = "cli"
-		}
-		if err := cmd.TokensCreate(app, envID, label); err != nil {
-			fatalf(err.Error())
-		}
-
-	case "list":
-		if envID == "" {
-			fatalf("--env is required")
-		}
-		if err := cmd.TokensList(app, envID); err != nil {
-			fatalf(err.Error())
-		}
-
-	case "revoke":
-		tokenID := flagValue(args, "--token")
-		if tokenID == "" && len(args) > 1 && !strings.HasPrefix(args[1], "--") {
-			tokenID = args[1]
-		}
-		if tokenID == "" {
-			fatalf("token id is required")
-		}
-		if err := cmd.TokensRevoke(app, tokenID); err != nil {
-			fatalf(err.Error())
-		}
-
-	default:
-		fatalf("unknown tokens subcommand: %s", args[0])
+		fatalf("unknown secret subcommand: %s", args[0])
 	}
 }
 
@@ -266,7 +284,7 @@ func runRun(app *cmd.App, args []string) {
 	}
 
 	if app.Config.Server == "" {
-		fatalf("no server configured — run: strata config set-server <url>")
+		fatalf("no server configured — run: strata config server <url>")
 	}
 
 	if err := os.Setenv("STRATA_SERVER", app.Config.Server); err != nil {
@@ -280,12 +298,12 @@ func runRun(app *cmd.App, args []string) {
 
 func runConfig(app *cmd.App, args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: strata config <set-server> <value>")
+		fmt.Fprintln(os.Stderr, "usage: strata config server <url>")
 		os.Exit(1)
 	}
 
 	switch args[0] {
-	case "set-server":
+	case "server":
 		if len(args) < 2 {
 			fatalf("server URL is required")
 		}
@@ -336,32 +354,54 @@ func fatalf(format string, args ...any) {
 }
 
 func printUsage() {
-	fmt.Print(`strata - secrets management CLI
+	sections := []tui.HelpSection{
+		{
+			Heading: "Auth",
+			Commands: []tui.HelpCommand{
+				{Name: "auth login", Desc: "Authorize the CLI with the server"},
+				{Name: "auth logout", Desc: "Remove the stored session"},
+				{Name: "auth token create --env <id>", Desc: "Mint a service token for an environment"},
+				{Name: "auth token ls --env <id>", Desc: "List service tokens for an environment"},
+				{Name: "auth token revoke <token-id>", Desc: "Revoke a service token"},
+			},
+		},
+		{
+			Heading: "Projects",
+			Commands: []tui.HelpCommand{
+				{Name: "project ls", Desc: "List projects"},
+				{Name: "project create <name>", Desc: "Create a project"},
+				{Name: "project rm <id>", Desc: "Delete a project"},
+			},
+		},
+		{
+			Heading: "Environments",
+			Commands: []tui.HelpCommand{
+				{Name: "env list --project <id>", Desc: "List environments in a project"},
+				{Name: "env create --project <id> <name>", Desc: "Create an environment"},
+			},
+		},
+		{
+			Heading: "Secrets",
+			Commands: []tui.HelpCommand{
+				{Name: "secret ls --env <id> [--show]", Desc: "List secrets (pass --show to reveal values)"},
+				{Name: "secret get --env <id> <key>", Desc: "Print a single secret value"},
+				{Name: "secret set --env <id> --key <k> --value <v>", Desc: "Create or update a secret"},
+				{Name: "secret rm --env <id> <key>", Desc: "Delete a secret"},
+			},
+		},
+		{
+			Heading: "Other",
+			Commands: []tui.HelpCommand{
+				{Name: "run --token <tok> --env <id> -- <cmd>", Desc: "Run a command with secrets injected as env vars"},
+				{Name: "config server <url>", Desc: "Set the server URL"},
+			},
+		},
+	}
 
-Usage:
-  strata <command> [options]
-
-Commands:
-  login                          Authenticate with the server
-  logout                         Remove stored session
-  config set-server <url>        Set the server URL
-
-  projects list
-  projects create <name>
-  projects delete <id>
-
-  environments list --project <id>
-  environments create --project <id> <name>
-
-  secrets list --env <id> [--show]
-  secrets get --env <id> <key>
-  secrets set --env <id> --key <key> --value <value>
-  secrets delete --env <id> <key>
-
-  tokens create --env <id> [--label <label>]
-  tokens list --env <id>
-  tokens revoke <id>
-
-  run --token <service-token> --env <id> -- <command> [args...]
-`)
+	fmt.Print(tui.RenderHelp(
+		"strata",
+		"encrypted environment secret management",
+		"Usage: strata <command> [options]",
+		sections,
+	))
 }

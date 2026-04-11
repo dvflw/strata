@@ -172,6 +172,14 @@ export const api = {
       }),
   },
 
+  deviceAuth: {
+    approve: (token: string, userCode: string) =>
+      apiFetch<{ status: string }>('/auth/device/approve', token, {
+        method: 'POST',
+        body: JSON.stringify({ user_code: userCode }),
+      }),
+  },
+
   auditLog: {
     query: (
       token: string,

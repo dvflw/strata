@@ -27,7 +27,8 @@
           "schemes": ["postgres", "postgresql"]
         },
         "STRATA_MASTER_KEY": { "type": "string", "min": 40 },
-        "PORT": { "type": "port", "optional": true }
+        "PORT": { "type": "port", "optional": true },
+        "STRATA_WEB_URL": { "type": "url", "optional": true }
       }
     },
     {

@@ -2,7 +2,10 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 
+	"github.com/charmbracelet/bubbles/table"
+	"github.com/mattn/go-isatty"
 	"github.com/mikekenway/strata/apps/cli/internal/api"
 	"github.com/mikekenway/strata/apps/cli/internal/tui"
 )
@@ -23,12 +26,35 @@ func EnvironmentsList(app *App, projectID string) error {
 		return nil
 	}
 
-	rows := make([][]string, len(envs))
-	for idx, env := range envs {
-		rows[idx] = []string{env.ID, env.Name, env.CreatedAt.Format("2006-01-02")}
+	if !isatty.IsTerminal(os.Stdout.Fd()) {
+		rows := make([][]string, len(envs))
+		for idx, env := range envs {
+			rows[idx] = []string{env.Name, env.ID}
+		}
+		fmt.Print(tui.RenderTable([]string{"NAME", "ID"}, rows))
+		return nil
 	}
-	fmt.Print(tui.RenderTable([]string{"ID", "NAME", "CREATED"}, rows))
-	return nil
+
+	nameWidth := len("NAME")
+	for _, env := range envs {
+		if len(env.Name) > nameWidth {
+			nameWidth = len(env.Name)
+		}
+	}
+	if nameWidth < 12 {
+		nameWidth = 12
+	}
+
+	columns := []table.Column{
+		{Title: "NAME", Width: nameWidth + 2},
+		{Title: "ID", Width: 38},
+	}
+	rows := make([]table.Row, len(envs))
+	for idx, env := range envs {
+		rows[idx] = table.Row{env.Name, env.ID}
+	}
+
+	return tui.RunInteractiveTable(columns, rows, 1, "ID")
 }
 
 func EnvironmentsCreate(app *App, projectID, name string) error {

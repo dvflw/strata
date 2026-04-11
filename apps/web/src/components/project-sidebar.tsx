@@ -139,12 +139,12 @@ export function ProjectSidebar({ project, projectId }: Props) {
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton className="hover:bg-foreground/5">
+                <SidebarMenuButton className="selection-frame overflow-visible border border-transparent hover:border-primary hover:bg-transparent data-[state=open]:border-primary data-[state=open]:bg-transparent">
                   <UserIcon />
                   <span>Account</span>
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" className="w-[var(--radix-dropdown-menu-trigger-width)]">
+              <DropdownMenuContent side="top" align="start">
                 <DropdownMenuItem asChild>
                   <Link to="/settings">
                     <CogIcon />

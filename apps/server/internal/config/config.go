@@ -11,6 +11,7 @@ type Config struct {
 	Port        int
 	DatabaseURL string
 	MasterKey   []byte
+	WebURL      string
 }
 
 func Load() (*Config, error) {
@@ -40,9 +41,15 @@ func Load() (*Config, error) {
 		}
 	}
 
+	webURL := os.Getenv("STRATA_WEB_URL")
+	if webURL == "" {
+		webURL = "http://localhost:3000"
+	}
+
 	return &Config{
 		Port:        port,
 		DatabaseURL: dbURL,
 		MasterKey:   masterKey,
+		WebURL:      webURL,
 	}, nil
 }
